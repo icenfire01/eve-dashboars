@@ -1,0 +1,234 @@
+{
+    "property":  "Cabin Road - Whiskey Ridge",
+    "mortgage_monthly":  3871.0,
+    "management_fee_pct":  30,
+    "sturgis_2026":  {
+                         "start":  "2026-08-04",
+                         "end":  "2026-08-10"
+                     },
+    "last_updated":  "2026-03-22",
+    "generated_at":  "2026-03-22T16:44:12.402842",
+    "statements":  {
+                       "2025":  [
+                                    {
+                                        "month":  5,
+                                        "month_name":  "May",
+                                        "net_revenue":  1295.7,
+                                        "expenses":  225.5,
+                                        "payouts":  0
+                                    },
+                                    {
+                                        "month":  6,
+                                        "month_name":  "Jun",
+                                        "net_revenue":  6012.81,
+                                        "expenses":  311.43,
+                                        "payouts":  0
+                                    },
+                                    {
+                                        "month":  7,
+                                        "month_name":  "Jul",
+                                        "net_revenue":  7958.13,
+                                        "expenses":  171.27,
+                                        "payouts":  0
+                                    },
+                                    {
+                                        "month":  8,
+                                        "month_name":  "Aug",
+                                        "net_revenue":  5663.04,
+                                        "expenses":  25.48,
+                                        "payouts":  0
+                                    },
+                                    {
+                                        "month":  9,
+                                        "month_name":  "Sep",
+                                        "net_revenue":  4207.52,
+                                        "expenses":  386.66,
+                                        "payouts":  0
+                                    },
+                                    {
+                                        "month":  10,
+                                        "month_name":  "Oct",
+                                        "net_revenue":  874.94,
+                                        "expenses":  816.75,
+                                        "payouts":  0
+                                    },
+                                    {
+                                        "month":  11,
+                                        "month_name":  "Nov",
+                                        "net_revenue":  1541.0,
+                                        "expenses":  763.0,
+                                        "payouts":  0
+                                    },
+                                    {
+                                        "month":  12,
+                                        "month_name":  "Dec",
+                                        "net_revenue":  1541.0,
+                                        "expenses":  763.0,
+                                        "payouts":  0
+                                    }
+                                ],
+                       "2026":  [
+                                    {
+                                        "month":  1,
+                                        "month_name":  "Jan",
+                                        "net_revenue":  808.08,
+                                        "expenses":  177.86,
+                                        "payouts":  630.22
+                                    },
+                                    {
+                                        "month":  2,
+                                        "month_name":  "Feb",
+                                        "net_revenue":  0,
+                                        "expenses":  300,
+                                        "payouts":  0
+                                    },
+                                    {
+                                        "month":  3,
+                                        "month_name":  "Mar",
+                                        "net_revenue":  1051.45,
+                                        "expenses":  0,
+                                        "payouts":  0
+                                    },
+                                    {
+                                        "month":  4,
+                                        "month_name":  "Apr",
+                                        "net_revenue":  1046.95,
+                                        "expenses":  0,
+                                        "payouts":  0
+                                    },
+                                    {
+                                        "month":  5,
+                                        "month_name":  "May",
+                                        "net_revenue":  0,
+                                        "expenses":  0,
+                                        "payouts":  0
+                                    },
+                                    {
+                                        "month":  6,
+                                        "month_name":  "Jun",
+                                        "net_revenue":  3577.81,
+                                        "expenses":  0,
+                                        "payouts":  0
+                                    },
+                                    {
+                                        "month":  7,
+                                        "month_name":  "Jul",
+                                        "net_revenue":  0,
+                                        "expenses":  0,
+                                        "payouts":  0
+                                    },
+                                    {
+                                        "month":  8,
+                                        "month_name":  "Aug",
+                                        "net_revenue":  0,
+                                        "expenses":  0,
+                                        "payouts":  0
+                                    }
+                                ]
+                   },
+    "reservations_2026":  [
+                              {
+                                  "guest":  "Olvin",
+                                  "checkin":  "2026-03-07",
+                                  "checkout":  "2026-03-10",
+                                  "nights":  3,
+                                  "revenue":  1051.45,
+                                  "channel":  "Airbnb",
+                                  "status":  "Booked"
+                              },
+                              {
+                                  "guest":  "Kelsey",
+                                  "checkin":  "2026-03-29",
+                                  "checkout":  "2026-04-01",
+                                  "nights":  3,
+                                  "revenue":  1046.95,
+                                  "channel":  "Airbnb",
+                                  "status":  "Booked"
+                              },
+                              {
+                                  "guest":  "Valerie",
+                                  "checkin":  "2026-06-08",
+                                  "checkout":  "2026-06-13",
+                                  "nights":  5,
+                                  "revenue":  2363.46,
+                                  "channel":  "Airbnb",
+                                  "status":  "Booked"
+                              },
+                              {
+                                  "guest":  "Kat",
+                                  "checkin":  "2026-06-26",
+                                  "checkout":  "2026-06-28",
+                                  "nights":  2,
+                                  "revenue":  1214.35,
+                                  "channel":  "Airbnb",
+                                  "status":  "Booked"
+                              }
+                          ],
+    "metrics":  {
+                    "ytd_revenue":  6484.25,
+                    "ytd_prior_year":  1295.7,
+                    "yoy_pct":  400.5,
+                    "upcoming_revenue":  3410.41,
+                    "booked_nights_next_90":  8,
+                    "avg_nightly_rate":  444.83,
+                    "sturgis_booked":  false,
+                    "mortgage_months_covered":  1.68,
+                    "months_2025":  [
+                                        0.0,
+                                        0.0,
+                                        0.0,
+                                        0.0,
+                                        1295.7,
+                                        6012.81,
+                                        7958.13,
+                                        5663.04,
+                                        4207.52,
+                                        874.94,
+                                        1541.0,
+                                        1541.0
+                                    ],
+                    "months_2026":  [
+                                        808.08,
+                                        0,
+                                        1051.45,
+                                        1046.95,
+                                        0,
+                                        3577.81,
+                                        0,
+                                        0,
+                                        0,
+                                        0,
+                                        0,
+                                        0
+                                    ],
+                    "upcoming":  [
+                                     {
+                                         "code":  "RES-2026-002",
+                                         "guest":  "Kelsey",
+                                         "checkin":  "2026-03-29",
+                                         "checkout":  "2026-04-01",
+                                         "nights":  3,
+                                         "revenue":  1046.95,
+                                         "channel":  "Airbnb",
+                                         "status":  "Booked"
+                                     },
+                                     {
+                                         "code":  "RES-2026-003",
+                                         "guest":  "Valerie",
+                                         "checkin":  "2026-06-08",
+                                         "checkout":  "2026-06-13",
+                                         "nights":  5,
+                                         "revenue":  2363.46,
+                                         "channel":  "Airbnb",
+                                         "status":  "Booked"
+                                     }
+                                 ],
+                    "gap_months":  {
+                                       "May":  31,
+                                       "June":  23,
+                                       "July":  31,
+                                       "August":  31,
+                                       "September":  30
+                                   }
+                }
+}

@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>📊 Trading P&L Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d2e;
+      --surface2: #242740;
+      --border: #2e3250;
+      --text: #e2e8f0;
+      --muted: #8892a4;
+      --green: #22c55e;
+      --green-dim: #166534;
+      --red: #ef4444;
+      --red-dim: #7f1d1d;
+      --blue: #3b82f6;
+      --yellow: #f59e0b;
+      --purple: #a855f7;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .container { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+    header h1 { font-size: 1.7rem; font-weight: 700; }
+    .last-updated {
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 12px;
+    }
+
+    /* Section title */
+    .section-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    section { margin-bottom: 32px; }
+
+    /* Goal Progress */
+    .goal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+    }
+    .goal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .goal-label { font-size: 1.05rem; color: var(--muted); }
+    .goal-amount { font-size: 2rem; font-weight: 800; }
+    .goal-pct { font-size: 1.1rem; color: var(--green); font-weight: 700; }
+    .progress-track {
+      background: var(--surface2);
+      border-radius: 999px;
+      height: 28px;
+      overflow: hidden;
+      position: relative;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #16a34a, #22c55e);
+      transition: width 0.8s ease;
+      min-width: 4px;
+    }
+    .progress-zero {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      padding-left: 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .goal-meta {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.87rem;
+      color: var(--muted);
+    }
+    .goal-need { color: var(--yellow); font-weight: 600; }
+
+    /* Summary Cards */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+    .card-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 6px; }
+    .card-value { font-size: 1.6rem; font-weight: 800; }
+    .card-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+    .positive { color: var(--green); }
+    .negative { color: var(--red); }
+    .neutral { color: var(--text); }
+
+    /* Tables */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      background: var(--surface2);
+      padding: 11px 14px;
+      text-align: left;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    td {
+      padding: 11px 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr.total-row td { font-weight: 700; background: var(--surface2); color: var(--text); }
+    tr.pending-row td { color: var(--muted); font-style: italic; }
+    .badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge-queued { background: #78350f33; color: var(--yellow); border: 1px solid #78350f; }
+    .badge-conviction { background: #14532d33; color: var(--green); border: 1px solid #166534; }
+
+    /* Chart */
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 20px 14px;
+    }
+    .chart-card canvas { max-height: 320px; }
+
+    /* What We Need */
+    .need-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    .need-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+    .need-item .ni-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 6px; }
+    .need-item .ni-value { font-size: 1.35rem; font-weight: 800; }
+    .need-item .ni-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 600px) {
+      header h1 { font-size: 1.3rem; }
+      .goal-amount { font-size: 1.5rem; }
+      td, th { padding: 9px 10px; font-size: 0.82rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <header>
+    <h1>📊 Trading P&amp;L Dashboard</h1>
+    <span class="last-updated" id="lastUpdated">Loading…</span>
+  </header>
+
+  <!-- Goal Progress -->
+  <section>
+    <div class="section-title">🎯 Profit Goal Progress</div>
+    <div class="goal-card">
+      <div class="goal-header">
+        <div>
+          <div class="goal-label">Real P&amp;L toward $10,000 goal</div>
+          <div class="goal-amount" id="goalAmount">$0</div>
+        </div>
+        <div class="goal-pct" id="goalPct">0%</div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        <div class="progress-zero" id="progressZeroLabel"></div>
+      </div>
+      <div class="goal-meta">
+        <span>$0 deposited baseline</span>
+        <span class="goal-need" id="goalNeed">Need $10,000 more</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Summary Cards -->
+  <section>
+    <div class="section-title">💼 Account Summary</div>
+    <div class="cards">
+      <div class="card">
+        <div class="card-label">Total Deposited</div>
+        <div class="card-value neutral" id="cardDeposited">$5,000</div>
+        <div class="card-sub">Your cash in</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Current Equity</div>
+        <div class="card-value neutral" id="cardEquity">$4,994</div>
+        <div class="card-sub">Alpaca account value</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Real P&amp;L</div>
+        <div class="card-value" id="cardPnl">-$6</div>
+        <div class="card-sub">Equity − Deposits</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Goal Progress</div>
+        <div class="card-value neutral" id="cardGoal">0%</div>
+        <div class="card-sub">of $10,000 profit goal</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Deposit History -->
+  <section>
+    <div class="section-title">💵 Deposit History</div>
+    <div class="table-wrap">
+      <table id="depositTable">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Amount</th>
+            <th>Running Total</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Current Positions -->
+  <section>
+    <div class="section-title">📈 Current Positions</div>
+    <div class="table-wrap" style="overflow-x:auto;">
+      <table id="positionsTable">
+        <thead>
+          <tr>
+            <th>Symbol</th>
+            <th>Name</th>
+            <th>Shares</th>
+            <th>Avg Entry</th>
+            <th>Current</th>
+            <th>Value</th>
+            <th>P&amp;L $</th>
+            <th>P&amp;L %</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- P&L Journey Chart -->
+  <section>
+    <div class="section-title">📉 P&amp;L Journey</div>
+    <div class="chart-card">
+      <canvas id="equityChart"></canvas>
+    </div>
+  </section>
+
+  <!-- What We Need -->
+  <section>
+    <div class="section-title">🚀 What We Need to Hit the Goal</div>
+    <div class="need-grid">
+      <div class="need-item">
+        <div class="ni-label">Current Real P&amp;L</div>
+        <div class="ni-value negative" id="needCurrentPnl">-$6</div>
+        <div class="ni-sub">Equity minus deposits</div>
+      </div>
+      <div class="need-item">
+        <div class="ni-label">Need to Gain</div>
+        <div class="ni-value" style="color:var(--yellow)" id="needToGain">$10,006</div>
+        <div class="ni-sub">From current position</div>
+      </div>
+      <div class="need-item">
+        <div class="ni-label">Required Return</div>
+        <div class="ni-value" style="color:var(--purple)" id="needReturn">200%</div>
+        <div class="ni-sub">On current $5,000 deployed</div>
+      </div>
+      <div class="need-item">
+        <div class="ni-label">Realistic Timeline</div>
+        <div class="ni-value" style="color:var(--blue)">12–18 mo</div>
+        <div class="ni-sub">At 15–20% per cycle</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    Auto-updates daily &nbsp;|&nbsp; Data from Alpaca &nbsp;|&nbsp; Last updated: <span id="footerDate">—</span>
+  </footer>
+</div>
+
+<script>
+// ── Fallback data (used if pnl_data.json can't be fetched) ──────────────────
+const FALLBACK = {
+  "last_updated": "2026-03-24",
+  "goal": 10000,
+  "deposits": [
+    {"date": "2026-03-09", "amount": 500},
+    {"date": "2026-03-11", "amount": 500},
+    {"date": "2026-03-16", "amount": 1000},
+    {"date": "2026-03-17", "amount": 1000},
+    {"date": "2026-03-19", "amount": 1000},
+    {"date": "2026-03-23", "amount": 500},
+    {"date": "2026-03-24", "amount": 500}
+  ],
+  "total_deposited": 5000,
+  "current_equity": 4994,
+  "real_pnl": -6,
+  "positions": [
+    {"symbol": "USO", "name": "Oil ETF", "shares": 13.03, "avg_entry": 115.13, "current_price": 114.54, "conviction": true},
+    {"symbol": "FRO", "name": "Frontline Tankers", "shares": 44.19, "avg_entry": 33.94, "current_price": 35.44, "conviction": true},
+    {"symbol": "GLD", "name": "Gold ETF", "shares": 2.26, "avg_entry": 420.53, "current_price": 404.31, "conviction": true},
+    {"symbol": "LIN", "name": "Linde (Helium)", "shares": 0.15, "avg_entry": 492.95, "current_price": 479.84, "conviction": false},
+    {"symbol": "DVN", "name": "Devon Energy", "shares": 0, "avg_entry": 0, "current_price": 50.34, "conviction": true, "pending": true}
+  ],
+  "equity_history": [
+    {"date": "2026-03-09", "equity": 500},
+    {"date": "2026-03-11", "equity": 1000},
+    {"date": "2026-03-16", "equity": 2000},
+    {"date": "2026-03-17", "equity": 3000},
+    {"date": "2026-03-19", "equity": 4000},
+    {"date": "2026-03-22", "equity": 4075},
+    {"date": "2026-03-23", "equity": 4500},
+    {"date": "2026-03-24", "equity": 4994}
+  ]
+};
+
+// ── Utilities ────────────────────────────────────────────────────────────────
+const fmt = (n, decimals = 0) =>
+  new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  }).format(n);
+
+const fmtMoney = (n, decimals = 0) => {
+  const abs = Math.abs(n);
+  const str = '$' + fmt(abs, decimals);
+  return n < 0 ? '-' + str : str;
+};
+
+const fmtDate = (iso) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+};
+
+// ── Render ───────────────────────────────────────────────────────────────────
+function render(data) {
+  const { goal, total_deposited, current_equity, real_pnl, deposits, positions, equity_history, last_updated } = data;
+
+  // Header / footer dates
+  document.getElementById('lastUpdated').textContent = 'Updated ' + fmtDate(last_updated);
+  document.getElementById('footerDate').textContent = fmtDate(last_updated);
+
+  // ── Goal Progress ──
+  const pnlPositive = Math.max(0, real_pnl);
+  const pct = Math.min(100, (pnlPositive / goal) * 100);
+  const needMore = Math.max(0, goal - pnlPositive);
+
+  document.getElementById('goalAmount').textContent =
+    pnlPositive > 0 ? fmtMoney(pnlPositive) : '$0';
+  document.getElementById('goalPct').textContent = pct.toFixed(1) + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('goalNeed').textContent =
+    needMore > 0 ? 'Need ' + fmtMoney(needMore) + ' more' : '🎉 Goal reached!';
+
+  if (pct === 0) {
+    document.getElementById('progressZeroLabel').textContent = real_pnl < 0
+      ? `Currently ${fmtMoney(real_pnl)} — need to go positive first`
+      : 'Progress starts once P&L goes positive';
+  }
+
+  // ── Summary Cards ──
+  document.getElementById('cardDeposited').textContent = fmtMoney(total_deposited);
+  document.getElementById('cardEquity').textContent = fmtMoney(current_equity);
+  const pnlEl = document.getElementById('cardPnl');
+  pnlEl.textContent = fmtMoney(real_pnl);
+  pnlEl.className = 'card-value ' + (real_pnl >= 0 ? 'positive' : 'negative');
+  document.getElementById('cardGoal').textContent = pct.toFixed(1) + '%';
+
+  // ── Deposit Table ──
+  const dTbody = document.querySelector('#depositTable tbody');
+  let running = 0;
+  let rows = deposits.map(d => {
+    running += d.amount;
+    return `<tr>
+      <td>${fmtDate(d.date)}</td>
+      <td>$${fmt(d.amount)}</td>
+      <td>$${fmt(running)}</td>
+    </tr>`;
+  });
+  rows.push(`<tr class="total-row">
+    <td>Total</td>
+    <td>$${fmt(total_deposited)}</td>
+    <td>—</td>
+  </tr>`);
+  dTbody.innerHTML = rows.join('');
+
+  // ── Positions Table ──
+  const pTbody = document.querySelector('#positionsTable tbody');
+  const posRows = positions.map(p => {
+    if (p.pending) {
+      return `<tr class="pending-row">
+        <td><strong>${p.symbol}</strong></td>
+        <td>${p.name}</td>
+        <td colspan="6"><span class="badge badge-queued">⏳ Queued — opens tomorrow</span></td>
+      </tr>`;
+    }
+    const value = p.shares * p.current_price;
+    const pnlDollar = (p.current_price - p.avg_entry) * p.shares;
+    const pnlPct = ((p.current_price - p.avg_entry) / p.avg_entry) * 100;
+    const cls = pnlDollar >= 0 ? 'positive' : 'negative';
+    const convBadge = p.conviction ? ' <span class="badge badge-conviction">★ High</span>' : '';
+    return `<tr>
+      <td><strong>${p.symbol}</strong>${convBadge}</td>
+      <td>${p.name}</td>
+      <td>${fmt(p.shares, 2)}</td>
+      <td>$${fmt(p.avg_entry, 2)}</td>
+      <td>$${fmt(p.current_price, 2)}</td>
+      <td>$${fmt(value, 2)}</td>
+      <td class="${cls}">${fmtMoney(pnlDollar, 2)}</td>
+      <td class="${cls}">${pnlPct >= 0 ? '+' : ''}${pnlPct.toFixed(2)}%</td>
+    </tr>`;
+  });
+  pTbody.innerHTML = posRows.join('');
+
+  // ── Chart ──
+  const labels = equity_history.map(e => fmtDate(e.date));
+  const equities = equity_history.map(e => e.equity);
+  const ctx = document.getElementById('equityChart').getContext('2d');
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Account Equity',
+          data: equities,
+          borderColor: '#3b82f6',
+          backgroundColor: 'rgba(59,130,246,0.12)',
+          borderWidth: 2.5,
+          pointBackgroundColor: '#3b82f6',
+          pointRadius: 5,
+          tension: 0.3,
+          fill: true,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => ' Equity: $' + fmt(ctx.parsed.y),
+          }
+        },
+        annotation: undefined,
+      },
+      scales: {
+        x: {
+          ticks: { color: '#8892a4', maxRotation: 30 },
+          grid: { color: '#2e3250' },
+        },
+        y: {
+          ticks: {
+            color: '#8892a4',
+            callback: v => '$' + fmt(v),
+          },
+          grid: { color: '#2e3250' },
+        }
+      }
+    },
+    plugins: [{
+      id: 'horizLines',
+      afterDraw(chart) {
+        const { ctx: c, scales: { x, y } } = chart;
+        const lines = [
+          { value: 5000, color: '#f59e0b', label: '↑ Deposits ($5,000)' },
+          { value: 15000, color: '#22c55e', label: '↑ Goal ($15,000)' },
+        ];
+        lines.forEach(({ value, color, label }) => {
+          if (value > y.max || value < y.min) return;
+          const yPos = y.getPixelForValue(value);
+          c.save();
+          c.setLineDash([6, 4]);
+          c.strokeStyle = color;
+          c.lineWidth = 1.5;
+          c.globalAlpha = 0.7;
+          c.beginPath();
+          c.moveTo(x.left, yPos);
+          c.lineTo(x.right, yPos);
+          c.stroke();
+          c.globalAlpha = 1;
+          c.setLineDash([]);
+          c.fillStyle = color;
+          c.font = '11px sans-serif';
+          c.fillText(label, x.left + 6, yPos - 4);
+          c.restore();
+        });
+      }
+    }]
+  });
+
+  // ── What We Need ──
+  const needGain = goal - real_pnl;
+  const reqReturn = total_deposited > 0 ? (needGain / total_deposited) * 100 : 0;
+  document.getElementById('needCurrentPnl').textContent = fmtMoney(real_pnl);
+  document.getElementById('needCurrentPnl').className = 'ni-value ' + (real_pnl >= 0 ? 'positive' : 'negative');
+  document.getElementById('needToGain').textContent = fmtMoney(needGain);
+  document.getElementById('needReturn').textContent = fmt(reqReturn, 0) + '%';
+}
+
+// ── Load data ────────────────────────────────────────────────────────────────
+fetch('pnl_data.json?_=' + Date.now())
+  .then(r => {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  })
+  .then(render)
+  .catch(err => {
+    console.warn('Could not load pnl_data.json, using fallback data.', err);
+    render(FALLBACK);
+  });
+</script>
+</body>
+</html>

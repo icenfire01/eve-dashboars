@@ -1,0 +1,33 @@
+{
+  "last_updated": "2026-03-24",
+  "goal": 10000,
+  "deposits": [
+    {"date": "2026-03-09", "amount": 500},
+    {"date": "2026-03-11", "amount": 500},
+    {"date": "2026-03-16", "amount": 1000},
+    {"date": "2026-03-17", "amount": 1000},
+    {"date": "2026-03-19", "amount": 1000},
+    {"date": "2026-03-23", "amount": 500},
+    {"date": "2026-03-24", "amount": 500}
+  ],
+  "total_deposited": 5000,
+  "current_equity": 4994,
+  "real_pnl": -6,
+  "positions": [
+    {"symbol": "USO", "name": "Oil ETF", "shares": 13.03, "avg_entry": 115.13, "current_price": 114.54, "conviction": true},
+    {"symbol": "FRO", "name": "Frontline Tankers", "shares": 44.19, "avg_entry": 33.94, "current_price": 35.44, "conviction": true},
+    {"symbol": "GLD", "name": "Gold ETF", "shares": 2.26, "avg_entry": 420.53, "current_price": 404.31, "conviction": true},
+    {"symbol": "LIN", "name": "Linde (Helium)", "shares": 0.15, "avg_entry": 492.95, "current_price": 479.84, "conviction": false},
+    {"symbol": "DVN", "name": "Devon Energy", "shares": 0, "avg_entry": 0, "current_price": 50.34, "conviction": true, "pending": true}
+  ],
+  "equity_history": [
+    {"date": "2026-03-09", "equity": 500},
+    {"date": "2026-03-11", "equity": 1000},
+    {"date": "2026-03-16", "equity": 2000},
+    {"date": "2026-03-17", "equity": 3000},
+    {"date": "2026-03-19", "equity": 4000},
+    {"date": "2026-03-22", "equity": 4075},
+    {"date": "2026-03-23", "equity": 4500},
+    {"date": "2026-03-24", "equity": 4994}
+  ]
+}
